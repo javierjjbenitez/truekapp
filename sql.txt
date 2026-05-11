@@ -1,0 +1,115 @@
+-- ROLES
+CREATE TABLE roles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL
+);
+
+-- USUARIOS
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    apellido VARCHAR(100),
+    correo VARCHAR(150) NOT NULL UNIQUE,
+    contrasena VARCHAR(255) NOT NULL,
+    telefono VARCHAR(30),
+    foto_perfil VARCHAR(255),
+    descripcion TEXT,
+    ubicacion VARCHAR(150),
+    rol_id INT DEFAULT 2,
+    estado ENUM('activo', 'inactivo', 'suspendido') DEFAULT 'activo',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (rol_id) REFERENCES roles(id)
+);
+
+-- CATEGORIAS
+CREATE TABLE categorias (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    estado ENUM('activo', 'inactivo') DEFAULT 'activo'
+);
+
+-- PUBLICACIONES
+CREATE TABLE publicaciones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    categoria_id INT NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    descripcion TEXT NOT NULL,
+    tipo ENUM('ofrezco', 'busco') NOT NULL,
+    modalidad ENUM('trueque', 'dinero', 'ambos') NOT NULL,
+    precio DECIMAL(12,2),
+    intercambio_esperado TEXT,
+    imagen VARCHAR(255),
+    estado ENUM('activa', 'pausada', 'cerrada', 'eliminada') DEFAULT 'activa',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id),
+    FOREIGN KEY (categoria_id) REFERENCES categorias(id)
+);
+
+-- SOLICITUDES
+CREATE TABLE solicitudes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    publicacion_id INT NOT NULL,
+    usuario_solicitante_id INT NOT NULL,
+    usuario_receptor_id INT NOT NULL,
+    mensaje TEXT,
+    estado ENUM('pendiente', 'aceptada', 'rechazada', 'finalizada', 'cancelada') DEFAULT 'pendiente',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (publicacion_id) REFERENCES publicaciones(id),
+    FOREIGN KEY (usuario_solicitante_id) REFERENCES usuarios(id),
+    FOREIGN KEY (usuario_receptor_id) REFERENCES usuarios(id)
+);
+
+-- MENSAJES
+CREATE TABLE mensajes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    solicitud_id INT NOT NULL,
+    emisor_id INT NOT NULL,
+    receptor_id INT NOT NULL,
+    mensaje TEXT NOT NULL,
+    leido TINYINT(1) DEFAULT 0,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (solicitud_id) REFERENCES solicitudes(id),
+    FOREIGN KEY (emisor_id) REFERENCES usuarios(id),
+    FOREIGN KEY (receptor_id) REFERENCES usuarios(id)
+);
+
+-- CALIFICACIONES
+CREATE TABLE calificaciones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    solicitud_id INT NOT NULL,
+    usuario_calificador_id INT NOT NULL,
+    usuario_calificado_id INT NOT NULL,
+    puntuacion INT NOT NULL,
+    comentario TEXT,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (solicitud_id) REFERENCES solicitudes(id),
+    FOREIGN KEY (usuario_calificador_id) REFERENCES usuarios(id),
+    FOREIGN KEY (usuario_calificado_id) REFERENCES usuarios(id)
+);
+
+-- REPORTES
+CREATE TABLE reportes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_reporta_id INT NOT NULL,
+    publicacion_id INT NULL,
+    usuario_reportado_id INT NULL,
+    motivo VARCHAR(150) NOT NULL,
+    descripcion TEXT,
+    estado ENUM('pendiente', 'revisado', 'resuelto') DEFAULT 'pendiente',
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_reporta_id) REFERENCES usuarios(id),
+    FOREIGN KEY (publicacion_id) REFERENCES publicaciones(id),
+    FOREIGN KEY (usuario_reportado_id) REFERENCES usuarios(id)
+);
+
+-- NOTIFICACIONES
+CREATE TABLE notificaciones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    titulo VARCHAR(150) NOT NULL,
+    mensaje TEXT NOT NULL,
+    leido TINYINT(1) DEFAULT 0,
+    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
