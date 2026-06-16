@@ -21,4 +21,20 @@ class CategoriaControlador extends Controlador
         header("Location: " . URL_BASE . "administrador/panel");
         exit;
     }
+
+    public function cambiarEstado($id, $estado)
+    {
+        $this->verificarAdmin();
+
+        if (!in_array($estado, ["activo", "inactivo"])) {
+            die("Estado no válido.");
+        }
+
+        $this->categoriaModelo->cambiarEstado($id, $estado);
+
+        header("Location: " . URL_BASE . "administrador/panel");
+        exit;
+    }
+
+
 }

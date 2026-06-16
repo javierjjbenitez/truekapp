@@ -19,6 +19,25 @@ class Solicitud extends Modelo
         ]);
     }
 
+    public function obtenerEnviadas($usuario_id)
+    {
+        $sql = "SELECT 
+                    s.*,
+                    p.titulo AS publicacion_titulo,
+                    u.nombre AS receptor_nombre,
+                    u.apellido AS receptor_apellido
+                FROM solicitudes s
+                INNER JOIN publicaciones p ON s.publicacion_id = p.id
+                INNER JOIN usuarios u ON s.usuario_receptor_id = u.id
+                WHERE s.usuario_solicitante_id = :usuario_id
+                ORDER BY s.fecha_creacion DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([":usuario_id" => $usuario_id]);
+
+        return $stmt->fetchAll();
+    }
+
     public function obtenerRecibidas($usuario_id)
     {
         $sql = "SELECT 
@@ -46,5 +65,29 @@ class Solicitud extends Modelo
             ":id" => $id,
             ":estado" => $estado
         ]);
+    }
+
+    public function obtenerPorId($id)
+    {
+        $sql = "SELECT 
+                    s.*,
+                    p.titulo AS publicacion_titulo,
+                    p.descripcion AS publicacion_descripcion,
+                    p.precio AS publicacion_precio,
+                    p.imagen AS publicacion_imagen,
+                    us.nombre AS solicitante_nombre,
+                    us.apellido AS solicitante_apellido,
+                    ur.nombre AS receptor_nombre,
+                    ur.apellido AS receptor_apellido
+                FROM solicitudes s
+                INNER JOIN publicaciones p ON s.publicacion_id = p.id
+                INNER JOIN usuarios us ON s.usuario_solicitante_id = us.id
+                INNER JOIN usuarios ur ON s.usuario_receptor_id = ur.id
+                WHERE s.id = :id";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([":id" => $id]);
+
+        return $stmt->fetch();
     }
 }

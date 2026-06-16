@@ -47,7 +47,8 @@ class AutenticacionControlador extends Controlador
                 exit;
             }
 
-            die("Correo o contraseña incorrectos.");
+            header("Location: " . URL_BASE . "autenticacion/login?error=credenciales");
+            exit;
         }
     }
 

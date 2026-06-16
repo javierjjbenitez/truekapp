@@ -10,11 +10,28 @@ class Usuario extends Modelo
         $stmt = $this->db->prepare($sql);
 
         return $stmt->execute([
-            ":nombre" => $datos["nombre"],
-            ":apellido" => $datos["apellido"] ?? null,
-            ":correo" => $datos["correo"],
+            ":nombre"     => $datos["nombre"],
+            ":apellido"   => $datos["apellido"] ?? null,
+            ":correo"     => $datos["correo"],
             ":contrasena" => password_hash($datos["contrasena"], PASSWORD_DEFAULT),
-            ":telefono" => $datos["telefono"] ?? null
+            ":telefono"   => $datos["telefono"] ?? null
+        ]);
+    }
+
+    public function registrarDesdeAdmin($datos)
+    {
+        $sql = "INSERT INTO usuarios (nombre, apellido, correo, contrasena, telefono, rol_id)
+                VALUES (:nombre, :apellido, :correo, :contrasena, :telefono, :rol_id)";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ":nombre"     => $datos["nombre"],
+            ":apellido"   => $datos["apellido"] ?? null,
+            ":correo"     => $datos["correo"],
+            ":contrasena" => password_hash($datos["contrasena"], PASSWORD_DEFAULT),
+            ":telefono"   => $datos["telefono"] ?? null,
+            ":rol_id"     => $datos["rol_id"]
         ]);
     }
 
@@ -43,22 +60,58 @@ class Usuario extends Modelo
     public function actualizarPerfil($id, $datos)
     {
         $sql = "UPDATE usuarios 
-                SET nombre = :nombre,
-                    apellido = :apellido,
-                    telefono = :telefono,
+                SET nombre      = :nombre,
+                    apellido    = :apellido,
+                    telefono    = :telefono,
                     descripcion = :descripcion,
-                    ubicacion = :ubicacion
+                    ubicacion   = :ubicacion
                 WHERE id = :id";
 
         $stmt = $this->db->prepare($sql);
 
         return $stmt->execute([
-            ":id" => $id,
-            ":nombre" => $datos["nombre"],
-            ":apellido" => $datos["apellido"],
-            ":telefono" => $datos["telefono"],
+            ":id"          => $id,
+            ":nombre"      => $datos["nombre"],
+            ":apellido"    => $datos["apellido"],
+            ":telefono"    => $datos["telefono"],
             ":descripcion" => $datos["descripcion"],
-            ":ubicacion" => $datos["ubicacion"]
+            ":ubicacion"   => $datos["ubicacion"]
+        ]);
+    }
+
+    public function cambiarEstado($id, $estado)
+    {
+        $sql = "UPDATE usuarios SET estado = :estado WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ":id"     => $id,
+            ":estado" => $estado
+        ]);
+    }
+
+    public function actualizarContrasena($id, $contrasenaPlana)
+    {
+        $sql = "UPDATE usuarios SET contrasena = :contrasena WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ":id"         => $id,
+            ":contrasena" => password_hash($contrasenaPlana, PASSWORD_DEFAULT)
+        ]);
+    }
+
+    public function cambiarRol($id, $rol_id)
+    {
+        $sql = "UPDATE usuarios SET rol_id = :rol_id WHERE id = :id";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ":id"     => $id,
+            ":rol_id" => $rol_id
         ]);
     }
 }
